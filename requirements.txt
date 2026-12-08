@@ -9,3 +9,4 @@ greenlet
 bcrypt
 email-validator
 pydantic
+pyjwt

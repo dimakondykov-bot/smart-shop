@@ -21,3 +21,11 @@ class UserRead(BaseModel):
     class Config:
         from_attributes = True # Позволяет Pydantic считывать данные напрямую
         # из объекта базы данных SQLAlchemy.
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str ="bearer"

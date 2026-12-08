@@ -1,11 +1,8 @@
-from ast import List
-
 from fastapi import APIRouter, Depends, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.util import await_
-
 from src.core.database import get_async_session
-from src.users.schemas import UserCreate, UserRead
+from src.users.schemas import UserCreate, UserRead, Token
 from src.users.service import UserService
 
 
@@ -31,3 +28,14 @@ async def get_users(
         session: AsyncSession = Depends(get_async_session),
 ):
     return await UserService.get_all_users(session)
+
+@router.post("/login",response_model=Token)
+async def login(
+        # OAuth2PasswordRequestForm = Depends() — готовая форма входа от FastAPI.
+        # Она автоматически создаёт в Swagger два поля ввода: username и password.
+        form_data:OAuth2PasswordRequestForm = Depends(),
+        session: AsyncSession = Depends(get_async_session),
+):
+    # Поле логина всегда называется username, даже если пользователь вводит туда свой email
+    token = await UserService.authenticate_user(form_data.username, form_data.password, session)
+    return {"access_token": token, "token_type": "bearer"}

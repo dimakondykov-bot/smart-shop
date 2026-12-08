@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     DB_DATABASE: str
     DB_USER: str
     DB_PASSWORD: str
+    SECRET_KEY: str
+    ALGORITHM: str="HS256"
 
     # Указываем Pydantic, что нужно читать данные из файла ".env"
     model_config = SettingsConfigDict(

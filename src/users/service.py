@@ -1,11 +1,10 @@
 from ast import List
-
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.models import User
 from src.users.schemas import UserCreate
-from src.users.security import hash_password
+from src.users.security import hash_password, verify_password,create_access_token
 
 
 class UserService:
@@ -34,6 +33,26 @@ class UserService:
         await session.refresh(new_user)
 
         return new_user
+
+    @staticmethod
+    # authenticate (аутентифицировать / проверить подлинность).
+    async def authenticate_user(email: str, password: str, session: AsyncSession) -> str:
+        # Ищем пользователя в базе по введённой почте
+        query = select(User).where(User.email == email)
+        result = await session.execute(query)
+        user = result.scalar_one_or_none()
+
+        # Проверяем: нашёлся ли человек И совпадает ли его пароль с хэшем в базе
+        if not user or not verify_password(password, user.hashed_password):
+            raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, # unauthorized (не авторизован).
+            detail="Неверный email или пароль",
+            headers={"WWW-Authenticate": "Bearer"}, # Технический заголовок, который показывает браузеру и swagger
+            # что здесь использовать авторизацию по Bearer-токену.
+        )
+        # Если всё верно — печатаем и возвращаем JWT-токен (кладем внутрь его email)
+        access_token = create_access_token(data={"sub": user.email})
+        return access_token
 
     # Получаем всех пользователей из базы
     @staticmethod
