@@ -4,6 +4,8 @@ from sqlalchemy import text
 from src.core.database import get_async_session #Импортируем наш асинхронный генератор сессий из database.py
 from src.users.router import router as users_router
 from src.products.router import router as products_router
+from fastapi.responses import FileResponse      # <-- 1. Добавили импорт для отправки HTML-файла
+from fastapi.staticfiles import StaticFiles
 
 
 # Мы создаём главный объект сайта и кладем его в переменную app
@@ -17,11 +19,13 @@ app = FastAPI(
 # Подключаем раздел пользователей к главному приложению
 app.include_router(users_router)
 app.include_router(products_router)
+
+app.mount("/static", StaticFiles(directory="frontend"), name="static")
 # Главная страница сайта.
 @app.get("/") #  Это декоратор-маршрутизатор.
 # Функция-обработчик. Слово async делает её асинхронной — сайт не «зависнет» для других покупателей
 async def root():
-    return {"message": "Добро пожаловать в автомагазин и автосервис!"}
+    return FileResponse("frontend/index.html")
 
 # Healthcheck — проверка пульса сервера
 @app.get("/health")

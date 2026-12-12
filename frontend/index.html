@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Shop — Автозапчасти</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; background: #f4f6f9; }
+        .box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input { padding: 8px; margin: 5px 5px 5px 0; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 15px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0052a3; }
+        .card { border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 10px; background: #fafafa; }
+        .status { font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>🔧 Smart Shop — Каталог автозапчастей</h1>
+
+    <!-- Блок 1: Вход в аккаунт -->
+    <div class="box">
+        <h3>Вход в аккаунт</h3>
+        <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
+        <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
+        <button onclick="loginUser()">Войти</button>
+        <button onclick="logoutUser()" style="background: #666;">Выйти</button>
+        <div id="auth-status" class="status">Статус: Не авторизован</div>
+    </div>
+
+    <!-- Блок 2: Добавление товара (сработает только для admin / manager) -->
+    <div class="box">
+        <h3>Добавить новую запчасть (только для сотрудников)</h3>
+        <input type="text" id="p-title" placeholder="Название (Фильтр воздушный)">
+        <input type="text" id="p-sku" placeholder="Артикул (LX-123)">
+        <input type="text" id="p-brand" placeholder="Бренд (Mahle)">
+        <input type="number" id="p-price" placeholder="Цена (руб)">
+        <input type="number" id="p-stock" placeholder="Остаток (шт)">
+        <input type="text" id="p-car-brand" placeholder="Марка авто (Hyundai)">
+        <input type="text" id="p-car-model" placeholder="Модель (Elantra)">
+        <input type="text" id="p-car-body" placeholder="Кузов (XD)">
+        <input type="text" id="p-category" placeholder="Категория (Двигатель)">
+        <br>
+        <button onclick="createProduct()">Добавить на склад</button>
+        <div id="create-status" class="status"></div>
+    </div>
+
+    <!-- Блок 3: Витрина товаров -->
+    <div class="box">
+        <h3>Запчасти в наличии</h3>
+        <div id="products-list">Загрузка товаров...</div>
+    </div>
+
+    <script>
+        // 1. Загружаем список всех запчастей с бэкенда
+        async function loadProducts() {
+            const response = await fetch('/products/');
+            const products = await response.json();
+
+            const container = document.getElementById('products-list');
+            if (products.length === 0) {
+                container.innerHTML = '<p>На складе пока пусто.</p>';
+                return;
+            }
+
+            container.innerHTML = products.map(p => `
+                <div class="card">
+                    <strong>${p.title}</strong> (${p.brand}) — Артикул: <code>${p.sku}</code><br>
+                    Авто: ${p.car_brand} ${p.car_model} (${p.car_body}) | Категория: ${p.category}<br>
+                    Цена: <strong>${p.price} ₽</strong> | В наличии: ${p.stock} шт.
+                </div>
+            `).join('');
+        }
+
+        // 2. Вход в систему и сохранение JWT-токена в память браузера
+        async function loginUser() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const formData = new URLSearchParams();
+            formData.append('username', email);
+            formData.append('password', password);
+
+            const response = await fetch('/users/login', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            const statusDiv = document.getElementById('auth-status');
+
+            if (response.ok) {
+                localStorage.setItem('token', data.access_token);
+                statusDiv.innerText = 'Статус: Вы вошли как ' + email;
+                statusDiv.style.color = 'green';
+            } else {
+                statusDiv.innerText = 'Ошибка входа: ' + data.detail;
+                statusDiv.style.color = 'red';
+            }
+        }
+
+        // 3. Выход из аккаунта
+        function logoutUser() {
+            localStorage.removeItem('token');
+            document.getElementById('auth-status').innerText = 'Статус: Вы вышли из аккаунта';
+            document.getElementById('auth-status').style.color = 'black';
+        }
+
+        // 4. Добавление новой запчасти с предъявлением токена
+        async function createProduct() {
+            const token = localStorage.getItem('token');
+            const statusDiv = document.getElementById('create-status');
+
+            const newProduct = {
+                title: document.getElementById('p-title').value,
+                sku: document.getElementById('p-sku').value,
+                brand: document.getElementById('p-brand').value,
+                price: Number(document.getElementById('p-price').value),
+                stock: Number(document.getElementById('p-stock').value),
+                car_brand: document.getElementById('p-car-brand').value,
+                car_model: document.getElementById('p-car-model').value,
+                car_body: document.getElementById('p-car-body').value,
+                category: document.getElementById('p-category').value
+            };
+
+            const response = await fetch('/products/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(newProduct)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                statusDiv.innerText = 'Успешно добавлено! ID: ' + data.id;
+                statusDiv.style.color = 'green';
+                loadProducts();
+            } else {
+                statusDiv.innerText = 'Ошибка (' + response.status + '): ' + (data.detail || 'Проверьте поля');
+                statusDiv.style.color = 'red';
+            }
+        }
+
+        loadProducts();
+    </script>
+</body>
+</html>
