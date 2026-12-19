@@ -56,3 +56,16 @@ async def get_current_staff_user(
             detail="Недостаточно прав. Доступ только для администратора или менеджера",
         )
     return current_user
+
+
+# Охранник №3: Пускает ТОЛЬКО главного администратора (role == "admin")
+async def get_current_admin_user(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role != "admin": # • Если роль не "admin", сразу выдаёт ошибку 403 Forbidden.
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Доступ разрешён только главному администратору",
+)
+    return current_user

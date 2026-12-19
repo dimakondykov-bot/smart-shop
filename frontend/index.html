@@ -1,149 +1,144 @@
+<!-- Сообщаем браузеру, что это современный документ стандарта HTML5 -->
 <!DOCTYPE html>
+<!-- Открываем главную оболочку страницы. lang="ru" (language — язык) говорит, что текст на русском -->
 <html lang="ru">
+
+<!-- <head> (голова) — служебный раздел с настройками для браузера -->
 <head>
+    <!-- charset="UTF-8" (character set — набор символов) — кодировка для русских букв -->
     <meta charset="UTF-8">
-    <title>Smart Shop — Автозапчасти</title>
+    <!-- <title> (заголовок) — текст на вкладке браузера -->
+    <title>Smart Shop — Автозапчасти и Сервис</title>
+
+    <!-- <style> (стиль) — язык CSS, отвечает за внешний вид, цвета и отступы -->
     <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; background: #f4f6f9; }
-        .box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        input { padding: 8px; margin: 5px 5px 5px 0; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 8px 15px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        /* body (тело) — настройки фона и шрифта всей страницы */
+        body {
+            font-family: Arial, sans-serif; /* Шрифт текста */
+            max-width: 960px;               /* Максимальная ширина полотна — 960 пикселей */
+            margin: 20px auto;              /* Отступ сверху/снизу 20px, auto выравнивает по центру экрана */
+            padding: 0 15px;                /* Внутренние поля слева и справа по 15 пикселей */
+            background: #f4f6f9;            /* Светло-серый фон страницы */
+        }
+
+        /* .box (коробка) — стиль белых карточек-блоков (точка впереди означает имя класса) */
+        .box {
+            background: white;                        /* Белый фон блока */
+            padding: 20px;                            /* Внутренний отступ от краёв до текста */
+            border-radius: 8px;                       /* Скругление углов */
+            margin-bottom: 20px;                      /* Отступ снизу до следующего блока */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Лёгкая тень для объёма */
+        }
+
+        /* Цветовые акценты для разных ролей (левая цветная полоска и оттенок фона) */
+        .admin-box { border-left: 5px solid #d9534f; background: #fffafa; }   /* Красный — админ */
+        .manager-box { border-left: 5px solid #f0ad4e; background: #fffdf8; } /* Оранжевый — менеджер */
+        .client-box { border-left: 5px solid #5cb85c; background: #f8fff8; }  /* Зелёный — покупатель */
+
+        /* input (ввод) — внешний вид всех окошек ввода текста */
+        input {
+            padding: 8px;           /* Внутренний воздух в окошке */
+            margin: 5px 5px 5px 0;  /* Внешние отступы между соседними полями */
+            border: 1px solid #ccc; /* Серая рамка толщиной 1px */
+            border-radius: 4px;     /* Скругление углов */
+        }
+
+        /* button (кнопка) — стиль всех кнопок */
+        button {
+            padding: 8px 15px;      /* Размер кнопки */
+            background: #0066cc;    /* Синий фон */
+            color: white;           /* Белый текст */
+            border: none;           /* Убираем стандартную рамку */
+            border-radius: 4px;     /* Скругление углов */
+            cursor: pointer;        /* pointer (указатель) — ладошка при наведении мыши */
+        }
+
+        /* button:hover (hover — наведение) — затемняем кнопку при наведении курсора */
         button:hover { background: #0052a3; }
-        .card { border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 10px; background: #fafafa; }
+
+        /* .card (карточка) — оформление каждой отдельной карточки запчасти */
+        .card {
+            border: 1px solid #ddd; /* Тонкая рамка */
+            padding: 15px;          /* Внутренний отступ */
+            border-radius: 6px;     /* Скругление углов */
+            margin-bottom: 10px;    /* Отступ между карточками */
+            background: #fafafa;    /* Светлый фон карточки */
+        }
+
+        /* .status (статус) — жирный текст для сообщений об успехе или ошибке */
         .status { font-weight: bold; margin-top: 10px; }
+
+        /* .hidden (скрытый) — ГЛАВНЫЙ КЛАСС ДЛЯ ПРЯТОК. display: none полностью убирает блок с экрана */
+        .hidden { display: none; }
     </style>
 </head>
+
+<!-- <body> (тело) — всё, что находится внутри этого тега, пользователь видит на экране -->
 <body>
 
-    <h1>🔧 Smart Shop — Каталог автозапчастей</h1>
+    <!-- <h1> (Heading 1 — главный заголовок) — вывеска магазина -->
+    <h1>🔧 Smart Shop — Магазин автозапчастей</h1>
 
-    <!-- Блок 1: Вход в аккаунт -->
+    <!-- ================= 1. ОБЩИЙ БЛОК ВХОДА (виден всем) ================= -->
     <div class="box">
-        <h3>Вход в аккаунт</h3>
+        <h3>Вход в систему</h3>
+        <!-- id="..." — уникальный паспорт поля, чтобы JavaScript мог забрать из него текст -->
         <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
         <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
+        <!-- onclick (on click — при клике) — запускает нужную функцию из файла app.js -->
         <button onclick="loginUser()">Войти</button>
         <button onclick="logoutUser()" style="background: #666;">Выйти</button>
-        <div id="auth-status" class="status">Статус: Не авторизован</div>
+        <div id="auth-status" class="status">Статус: Гость (не авторизован)</div>
     </div>
 
-    <!-- Блок 2: Добавление товара (сработает только для admin / manager) -->
-    <div class="box">
-        <h3>Добавить новую запчасть (только для сотрудников)</h3>
-        <input type="text" id="p-title" placeholder="Название (Фильтр воздушный)">
-        <input type="text" id="p-sku" placeholder="Артикул (LX-123)">
-        <input type="text" id="p-brand" placeholder="Бренд (Mahle)">
+    <!-- ================= 2. ПАНЕЛЬ АДМИНА (class="hidden" — спрятана по умолчанию!) ================= -->
+    <!-- Откроется ТОЛЬКО если /users/me вернёт role === 'admin' -->
+    <div id="panel-admin" class="box admin-box hidden">
+        <h3>👑 Панель Главного Администратора</h3>
+        <p>Вам доступны все функции системы: управление правами доступа, удаление товаров и полная статистика.</p>
+        <button style="background: #d9534f;" onclick="alert('Модуль управления ролями подключим следующим шагом!')">Управление ролями пользователей</button>
+    </div>
+
+    <!-- ================= 3. ЗОНА СОТРУДНИКОВ (спрятана по умолчанию!) ================= -->
+    <!-- Откроется ТОЛЬКО для ролей 'admin' и 'manager' -->
+    <div id="panel-staff" class="box manager-box hidden">
+        <h3>📦 Рабочее место сотрудника (Склад и Клиенты)</h3>
+
+        <h4>Добавить новую запчасть на склад</h4>
+        <input type="text" id="p-title" placeholder="Название">
+        <input type="text" id="p-sku" placeholder="Артикул">
+        <input type="text" id="p-brand" placeholder="Бренд">
         <input type="number" id="p-price" placeholder="Цена (руб)">
         <input type="number" id="p-stock" placeholder="Остаток (шт)">
-        <input type="text" id="p-car-brand" placeholder="Марка авто (Hyundai)">
-        <input type="text" id="p-car-model" placeholder="Модель (Elantra)">
-        <input type="text" id="p-car-body" placeholder="Кузов (XD)">
-        <input type="text" id="p-category" placeholder="Категория (Двигатель)">
-        <br>
+        <input type="text" id="p-car-brand" placeholder="Марка авто">
+        <input type="text" id="p-car-model" placeholder="Модель">
+        <input type="text" id="p-car-body" placeholder="Кузов">
+        <input type="text" id="p-category" placeholder="Категория">
+        <br> <!-- <br> (break — перенос строки) -->
         <button onclick="createProduct()">Добавить на склад</button>
         <div id="create-status" class="status"></div>
+
+        <!-- <hr> (horizontal rule — горизонтальная линия-разделитель) -->
+        <hr style="margin: 20px 0;">
+        <h4>Список зарегистрированных пользователей (просмотр)</h4>
+        <!-- Сюда app.js загрузит список пользователей из GET /users/ -->
+        <div id="users-list">Загрузка списка клиентов...</div>
     </div>
 
-    <!-- Блок 3: Витрина товаров -->
+    <!-- ================= 4. ПАНЕЛЬ ПОКУПАТЕЛЯ (спрятана от гостей) ================= -->
+    <!-- Откроется для любого вошедшего пользователя ('client', 'manager', 'admin') -->
+    <div id="panel-client" class="box client-box hidden">
+        <h3>🛒 Личный кабинет покупателя</h3>
+        <p>Вы авторизованы: теперь вам доступна покупка запчастей в каталоге ниже и запись в автосервис.</p>
+    </div>
+
+    <!-- ================= 5. ОБЩАЯ ВИТРИНА КАТАЛОГА (видна ВСЕМ) ================= -->
     <div class="box">
-        <h3>Запчасти в наличии</h3>
+        <h3>Каталог автозапчастей в наличии</h3>
         <div id="products-list">Загрузка товаров...</div>
     </div>
 
-    <script>
-        // 1. Загружаем список всех запчастей с бэкенда
-        async function loadProducts() {
-            const response = await fetch('/products/');
-            const products = await response.json();
-
-            const container = document.getElementById('products-list');
-            if (products.length === 0) {
-                container.innerHTML = '<p>На складе пока пусто.</p>';
-                return;
-            }
-
-            container.innerHTML = products.map(p => `
-                <div class="card">
-                    <strong>${p.title}</strong> (${p.brand}) — Артикул: <code>${p.sku}</code><br>
-                    Авто: ${p.car_brand} ${p.car_model} (${p.car_body}) | Категория: ${p.category}<br>
-                    Цена: <strong>${p.price} ₽</strong> | В наличии: ${p.stock} шт.
-                </div>
-            `).join('');
-        }
-
-        // 2. Вход в систему и сохранение JWT-токена в память браузера
-        async function loginUser() {
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
-
-            const formData = new URLSearchParams();
-            formData.append('username', email);
-            formData.append('password', password);
-
-            const response = await fetch('/users/login', {
-                method: 'POST',
-                body: formData
-            });
-
-            const data = await response.json();
-            const statusDiv = document.getElementById('auth-status');
-
-            if (response.ok) {
-                localStorage.setItem('token', data.access_token);
-                statusDiv.innerText = 'Статус: Вы вошли как ' + email;
-                statusDiv.style.color = 'green';
-            } else {
-                statusDiv.innerText = 'Ошибка входа: ' + data.detail;
-                statusDiv.style.color = 'red';
-            }
-        }
-
-        // 3. Выход из аккаунта
-        function logoutUser() {
-            localStorage.removeItem('token');
-            document.getElementById('auth-status').innerText = 'Статус: Вы вышли из аккаунта';
-            document.getElementById('auth-status').style.color = 'black';
-        }
-
-        // 4. Добавление новой запчасти с предъявлением токена
-        async function createProduct() {
-            const token = localStorage.getItem('token');
-            const statusDiv = document.getElementById('create-status');
-
-            const newProduct = {
-                title: document.getElementById('p-title').value,
-                sku: document.getElementById('p-sku').value,
-                brand: document.getElementById('p-brand').value,
-                price: Number(document.getElementById('p-price').value),
-                stock: Number(document.getElementById('p-stock').value),
-                car_brand: document.getElementById('p-car-brand').value,
-                car_model: document.getElementById('p-car-model').value,
-                car_body: document.getElementById('p-car-body').value,
-                category: document.getElementById('p-category').value
-            };
-
-            const response = await fetch('/products/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                },
-                body: JSON.stringify(newProduct)
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                statusDiv.innerText = 'Успешно добавлено! ID: ' + data.id;
-                statusDiv.style.color = 'green';
-                loadProducts();
-            } else {
-                statusDiv.innerText = 'Ошибка (' + response.status + '): ' + (data.detail || 'Проверьте поля');
-                statusDiv.style.color = 'red';
-            }
-        }
-
-        loadProducts();
-    </script>
+    <!-- Подключаем наш отдельный файл со скриптами через маршрут /static (который мы настроили в main.py) -->
+    <script src="/static/app.js"></script>
 </body>
 </html>

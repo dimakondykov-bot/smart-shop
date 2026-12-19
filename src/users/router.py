@@ -4,6 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_async_session
 from src.users.schemas import UserCreate, UserRead, Token
 from src.users.service import UserService
+from src.models import User
+from src.users.dependencies import get_current_user, get_current_staff_user
+
 
 
 # Создам мини-приложение (роутер) специально для раздела пользователей
@@ -11,6 +14,13 @@ router = APIRouter(
     prefix="/users",        # Все адреса в этом файле будут начинаться с /users
     tags=["Пользователи"],  # Красивый заголовок для группировки кнопок в Swagger
 )
+
+# Получение данных о самом себе по текущему токену, всю работу делает охранник get_current_user из dependencies.py
+@router.get("/me",response_model=UserRead, status_code=status.HTTP_200_OK)
+async def get_me(
+        current_user: User = Depends(get_current_user),
+        ):
+    return current_user
 
 @router.post("/register",response_model=UserRead, status_code=status.HTTP_201_CREATED)
 async def register(
@@ -26,6 +36,7 @@ async def register(
 @router.get("/", response_model=list[UserRead], status_code=status.HTTP_200_OK)
 async def get_users(
         session: AsyncSession = Depends(get_async_session),
+        current_user: User = Depends(get_current_staff_user),# Закрыли от обычных клиентов!
 ):
     return await UserService.get_all_users(session)
 
@@ -39,3 +50,4 @@ async def login(
     # Поле логина всегда называется username, даже если пользователь вводит туда свой email
     token = await UserService.authenticate_user(form_data.username, form_data.password, session)
     return {"access_token": token, "token_type": "bearer"}
+
