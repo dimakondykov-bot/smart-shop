@@ -82,14 +82,22 @@
     <!-- ================= 1. ОБЩИЙ БЛОК ВХОДА (виден всем) ================= -->
     <div class="box">
         <h3>Вход в систему</h3>
-        <!-- id="..." — уникальный паспорт поля, чтобы JavaScript мог забрать из него текст -->
-        <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
-        <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
-        <!-- onclick (on click — при клике) — запускает нужную функцию из файла app.js -->
-        <button onclick="loginUser()">Войти</button>
-        <button onclick="logoutUser()" style="background: #666;">Выйти</button>
+
+        <!-- Оборачиваем поля ввода и кнопку "Войти" в одну коробку id="login-form",
+             чтобы прятать их целиком, когда пользователь уже вошёл в аккаунт -->
+        <div id="login-form">
+            <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
+            <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
+            <button onclick="loginUser()">Войти</button>
+        </div>
+
+        <!-- Кнопка "Выйти": по умолчанию спрятана классом hidden (гостю не из чего выходить) -->
+        <button id="btn-logout" class="hidden" onclick="logoutUser()" style="background: #666;">Выйти</button>
+
+        <!-- Строка статуса: видна всегда (показывает либо Гостя, либо почту и роль) -->
         <div id="auth-status" class="status">Статус: Гость (не авторизован)</div>
     </div>
+
 
     <!-- ================= 2. ПАНЕЛЬ АДМИНА (class="hidden" — спрятана по умолчанию!) ================= -->
     <!-- Откроется ТОЛЬКО если /users/me вернёт role === 'admin' -->
@@ -135,10 +143,24 @@
     <!-- ================= 5. ОБЩАЯ ВИТРИНА КАТАЛОГА (видна ВСЕМ) ================= -->
     <div class="box">
         <h3>Каталог автозапчастей в наличии</h3>
+          <!-- Панель фильтров: 4 поля, их id совпадают с тем, что ищет функция loadProducts() в app.js -->
+        <div style="margin-bottom: 15px;">
+            <!-- type="text" — обычное текстовое поле; placeholder — серая подсказка внутри пустого поля -->
+            <input type="text" id="filter-car-brand" placeholder="Марка (Hyundai)">
+            <input type="text" id="filter-car-model" placeholder="Модель (Elantra)">
+            <input type="text" id="filter-car-body" placeholder="Кузов (XD)">
+            <input type="text" id="filter-category" placeholder="Категория (Двигатель)">
+            <!-- onclick="loadProducts()" — при клике запускаем загрузку товаров с учётом введённых фильтров -->
+            <button onclick="loadProducts()">Найти</button>
+            <!-- onclick="resetFilters()" — очищаем все 4 поля и снова грузим весь каталог -->
+            <button onclick="resetFilters()" style="background: #666;">Сбросить</button>
+        </div>
+
+        <!-- Сюда app.js подставляет карточки найденных запчастей -->
         <div id="products-list">Загрузка товаров...</div>
     </div>
 
     <!-- Подключаем наш отдельный файл со скриптами через маршрут /static (который мы настроили в main.py) -->
-    <script src="/static/app.js"></script>
+        <script src="/static/app.js?v=2"></script>Ы
 </body>
 </html>

@@ -1,5 +1,6 @@
 from ast import List
 
+from dns.e164 import query
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,8 +38,25 @@ class ProductService():
     # Декоратор, который превращает функцию внутри класса в обычный инструмент
     @staticmethod
     # async не даёт сайту зависнуть, пока база данных ищет товары на диске.
-    async def get_all_products(session: AsyncSession) -> List[Product]:
+    async def get_all_products(session: AsyncSession,
+                               car_brand: str | None,
+                               car_model: str | None,
+                               car_body: str | None,
+                               category: str | None) -> List[Product]:
+        # Стартуем с базового запроса: "выбрать все строки из таблицы Product"
         query = select(Product)
+
+        # Если пользователь передал марку авто — дописываем условие WHERE с поиском без учёта регистра
+        # .ilike(...) — сокращение от insensitive LIKE («нечувствительное к регистру сравнение»), where («где»)
+        # знак процента % в SQL означает «любое количество любых символов»
+        if car_brand:
+            query = query.where(Product.car_brand.ilike(f"%{car_brand}%"))
+        if car_model:
+            query = query.whery(Product.car_model.ilike(f"%{car_model}%"))
+        if car_body:
+            query = query.where(Product.car_body.ilike(f"%{car_body}%"))
+        if category:
+            query = query.where(Product.category.ilike(f"%{category}%"))
         result = await session.execute(query)
 
         # .scalars() — «очищает» сырой ответ базы, доставая из каждой строки именно сам объект Product

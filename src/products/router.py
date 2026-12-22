@@ -1,5 +1,3 @@
-from email.policy import default
-
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.models import User
@@ -22,12 +20,23 @@ async def get_product(
 ):
     return await ProductService.create_new_product(product_data, session)
 
-# Получение списка всех запчастей(доступно всем посетителям сайта)
-@router.get("/", response_model=list[ProductRead],status_code=status.HTTP_200_OK)
+# Кнопка GET /products/ — список всех запчастей с необязательными фильтрами
+@router.get("/", response_model=list[ProductRead], status_code=status.HTTP_200_OK)
 async def get_all_products(
-        session: AsyncSession = Depends(get_async_session),
+    car_brand: str | None = None,
+    car_model: str | None = None,
+    car_body: str | None = None,
+    category: str | None = None,
+    session: AsyncSession = Depends(get_async_session),
 ):
-    return await ProductService.get_all_products(session)
+    # session=session, car_brand=car_brand, ... — именованная передача аргументов (имя_параметра=значение)
+    return await ProductService.get_all_products(
+        session=session,
+        car_brand=car_brand,
+        car_model=car_model,
+        car_body=car_body,
+        category=category,
+    )
 
 # Получение одной конкретной запчасти по её ID
 @router.get("/{product_id}", response_model=ProductRead,status_code=status.HTTP_200_OK)

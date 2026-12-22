@@ -7,17 +7,21 @@ async function updateUIByRole() {
     // localStorage (локальное хранилище) — встроенный сейф браузера.
     // getItem('token') — достаём наш сохранённый JWT-пропуск по ключу 'token'
     const token = localStorage.getItem('token');
+    // document.getElementById(...) — ищем на HTML-странице блок по его уникальному паспорту id
     const statusDiv = document.getElementById('auth-status');
 
-    // Сначала на всякий случай вешаем наклейку 'hidden' на все закрытые панели (прячем всё)
-    // classList.add('hidden') — добавить CSS-класс hidden (скрытый)
+    // Сначала на всякий случай вешаем CSS-класс 'hidden' на все закрытые панели (прячем всё)
+    // classList.add('hidden') — приклеить наклейку "спрятать" (display: none)
     document.getElementById('panel-admin').classList.add('hidden');
     document.getElementById('panel-staff').classList.add('hidden');
     document.getElementById('panel-client').classList.add('hidden');
     currentUserRole = null;
 
-    // Если токена в сейфе нет — человек Гость. Обновляем статус, грузим каталог и выходим (return)
+    // Если токена в сейфе нет — человек Гость:
+    // показываем форму входа (remove 'hidden') и прячем кнопку "Выйти" (add 'hidden')
     if (!token) {
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.add('hidden');
         statusDiv.innerText = 'Статус: Гость (войдите в аккаунт, чтобы покупать запчасти)';
         statusDiv.style.color = 'black';
         loadProducts();
@@ -42,6 +46,10 @@ async function updateUIByRole() {
     const user = await response.json();
     currentUserRole = user.role; // Запоминаем роль ('admin', 'manager' или 'client')
 
+    // Пользователь успешно вошёл: прячем форму с кнопкой "Войти", показываем только кнопку "Выйти"
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('btn-logout').classList.remove('hidden');
+
     // .toUpperCase() переводит текст в ЗАГЛАВНЫЕ БУКВЫ (например, admin -> ADMIN)
     statusDiv.innerText = `Статус: Вы вошли как ${user.email} (Роль: ${user.role.toUpperCase()})`;
     statusDiv.style.color = 'green';
@@ -65,26 +73,44 @@ async function updateUIByRole() {
     loadProducts();
 }
 
-// 2. ФУНКЦИЯ ЗАГРУЗКИ КАТАЛОГА ЗАПЧАСТЕЙ
+// 2. ФУНКЦИЯ ЗАГРУЗКИ КАТАЛОГА ЗАПЧАСТЕЙ (с учётом 4 фильтров поиска)
 async function loadProducts() {
-    const response = await fetch('/products/');
+    // URLSearchParams — встроенный сборщик хвоста адреса после знака '?'
+    const params = new URLSearchParams();
+
+    // .value (значение) — забираем текст из каждого поля фильтра
+    // .trim() (подстричь) — отрезает случайные пробелы в начале и конце строки
+    const carBrand = document.getElementById('filter-car-brand').value.trim();
+    const carModel = document.getElementById('filter-car-model').value.trim();
+    const carBody = document.getElementById('filter-car-body').value.trim();
+    const category = document.getElementById('filter-category').value.trim();
+
+    // params.append(ключ, значение) — дописываем фильтр в адрес ТОЛЬКО если поле не пустое
+    if (carBrand) params.append('car_brand', carBrand);
+    if (carModel) params.append('car_model', carModel);
+    if (carBody) params.append('car_body', carBody);
+    if (category) params.append('category', category);
+
+    // params.toString() (в строку) — склеивает добавленные фильтры в строку вида 'car_brand=hyundai&car_body=xd'
+    const queryString = params.toString();
+    // Короткий if: если фильтры есть — ставим '?', иначе просто '/products/'
+    const url = queryString ? `/products/?${queryString}` : '/products/';
+
+    const response = await fetch(url);
     const products = await response.json();
     const container = document.getElementById('products-list');
 
-    // length — длина списка. Если в базе 0 товаров — пишем сообщение и выходим
     if (products.length === 0) {
-        container.innerHTML = '<p>На складе пока пусто.</p>';
+        container.innerHTML = '<p>По заданным фильтрам запчасти не найдены.</p>';
         return;
     }
 
     // products.map(p => ...) — цикл, который превращает каждую деталь p в HTML-карточку
     container.innerHTML = products.map(p => {
-        // Короткий if: если currentUserRole не null (пользователь вошёл), создаём кнопку покупки, иначе пустоту ''
         const buyButton = currentUserRole
             ? `<br><button style="margin-top: 8px; background: #28a745;" onclick="alert('Товар «${p.title}» добавлен в корзину!')">🛒 В корзину</button>`
             : '';
 
-        // Обратные кавычки `...` позволяют вставлять переменные прямо внутрь текста через ${...}
         return `
             <div class="card">
                 <strong>${p.title}</strong> (${p.brand}) — Артикул: <code>${p.sku}</code><br>
@@ -93,10 +119,19 @@ async function loadProducts() {
                 ${buyButton}
             </div>
         `;
-    }).join(''); // .join('') склеивает все карточки в одну сплошную строку
+    }).join('');
 }
 
-// 3. ФУНКЦИЯ ЗАГРУЗКИ СПИСКА ПОЛЬЗОВАТЕЛЕЙ (вызывается только для manager и admin)
+// 3. ФУНКЦИЯ СБРОСА ФИЛЬТРОВ ПОИСКА
+function resetFilters() {
+    document.getElementById('filter-car-brand').value = '';
+    document.getElementById('filter-car-model').value = '';
+    document.getElementById('filter-car-body').value = '';
+    document.getElementById('filter-category').value = '';
+    loadProducts();
+}
+
+// 4. ФУНКЦИЯ ЗАГРУЗКИ СПИСКА ПОЛЬЗОВАТЕЛЕЙ (вызывается только для manager и admin)
 async function loadUsers() {
     const token = localStorage.getItem('token');
     const response = await fetch('/users/', {
@@ -113,9 +148,8 @@ async function loadUsers() {
     }
 }
 
-// 4. ФУНКЦИЯ ВХОДА В АККАУНТ
+// 5. ФУНКЦИЯ ВХОДА В АККАУНТ
 async function loginUser() {
-    // .value (значение) — забираем текст, введённый в окошки email и password
     const email = document.getElementById('login-email').value;
     const password = document.getElementById('login-password').value;
 
@@ -131,7 +165,6 @@ async function loginUser() {
 
     const data = await response.json();
     if (response.ok) {
-        // Сохраняем полученный JWT-токен в браузер и перестраиваем экран под роль
         localStorage.setItem('token', data.access_token);
         updateUIByRole();
     } else {
@@ -141,13 +174,13 @@ async function loginUser() {
     }
 }
 
-// 5. ФУНКЦИЯ ВЫХОДА ИЗ АККАУНТА
+// 6. ФУНКЦИЯ ВЫХОДА ИЗ АККАУНТА
 function logoutUser() {
-    localStorage.removeItem('token'); // Удаляем токен из браузера
-    updateUIByRole();                 // Возвращаем экран в режим Гостя
+    localStorage.removeItem('token');
+    updateUIByRole();
 }
 
-// 6. ФУНКЦИЯ ДОБАВЛЕНИЯ НОВОЙ ЗАПЧАСТИ НА СКЛАД
+// 7. ФУНКЦИЯ ДОБАВЛЕНИЯ НОВОЙ ЗАПЧАСТИ НА СКЛАД
 async function createProduct() {
     const token = localStorage.getItem('token');
     const statusDiv = document.getElementById('create-status');
