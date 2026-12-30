@@ -3,6 +3,7 @@ let currentUserRole = null;
 
 // 1. ГЛАВНАЯ ФУНКЦИЯ: ПЕРЕСТРАИВАЕМ ЭКРАН ПОД РОЛЬ ПОЛЬЗОВАТЕЛЯ
 // async function — асинхронная функция (как async def в Python), умеет ждать ответа от сервера
+// async function — асинхронная функция (как async def в Python), умеет ждать ответа от сервера
 async function updateUIByRole() {
     // localStorage (локальное хранилище) — встроенный сейф браузера.
     // getItem('token') — достаём наш сохранённый JWT-пропуск по ключу 'token'
@@ -10,12 +11,14 @@ async function updateUIByRole() {
     // document.getElementById(...) — ищем на HTML-странице блок по его уникальному паспорту id
     const statusDiv = document.getElementById('auth-status');
 
+
     // Сначала на всякий случай вешаем CSS-класс 'hidden' на все закрытые панели (прячем всё)
     // classList.add('hidden') — приклеить наклейку "спрятать" (display: none)
     document.getElementById('panel-admin').classList.add('hidden');
     document.getElementById('panel-staff').classList.add('hidden');
     document.getElementById('panel-client').classList.add('hidden');
     currentUserRole = null;
+    // <-- ОТСЮДА мы убрали loadCart(), потому что здесь пропуск ещё не проверен
 
     // Если токена в сейфе нет — человек Гость:
     // показываем форму входа (remove 'hidden') и прячем кнопку "Выйти" (add 'hidden')
@@ -57,6 +60,8 @@ async function updateUIByRole() {
     // classList.remove('hidden') — отрываем наклейку "спрятать", блок появляется на экране!
     // Кабинет покупателя открываем для всех вошедших (client, manager, admin)
     document.getElementById('panel-client').classList.remove('hidden');
+    // <-- СЮДА поставили loadCart(): пропуск уже проверен, кабинет открыт — самое время загрузить корзину из базы
+    loadCart();
 
     // Если роль 'manager' ИЛИ (||) 'admin' — открываем склад и загружаем список клиентов
     if (user.role === 'manager' || user.role === 'admin') {
@@ -72,6 +77,7 @@ async function updateUIByRole() {
     // Перерисовываем каталог (теперь у авторизованных появятся зелёные кнопки "В корзину")
     loadProducts();
 }
+
 
 // 2. ФУНКЦИЯ ЗАГРУЗКИ КАТАЛОГА ЗАПЧАСТЕЙ (с учётом 4 фильтров поиска)
 async function loadProducts() {
@@ -107,8 +113,9 @@ async function loadProducts() {
 
     // products.map(p => ...) — цикл, который превращает каждую деталь p в HTML-карточку
     container.innerHTML = products.map(p => {
+                // Обратные кавычки `...` подставляют число p.id прямо внутрь через ${p.id} (как f-строка в Python)
         const buyButton = currentUserRole
-            ? `<br><button style="margin-top: 8px; background: #28a745;" onclick="alert('Товар «${p.title}» добавлен в корзину!')">🛒 В корзину</button>`
+            ? `<br><button style="margin-top: 8px; background: #28a745;" onclick="addToCart(${p.id})">🛒 В корзину</button>`
             : '';
 
         return `
@@ -220,3 +227,111 @@ async function createProduct() {
 
 // При первом открытии страницы сразу запускаем проверку роли и отрисовку нужных панелей
 updateUIByRole();
+
+// 8. ЗАГРУЗКА КОРЗИНЫ ТЕКУЩЕГО ПОЛЬЗОВАТЕЛЯ (GET /cart/)
+async function loadCart() {
+    const token = localStorage.getItem('token');
+    const container = document.getElementById('cart-items');
+
+    // Гостю корзину не запрашиваем
+    if (!token) {
+        container.innerHTML = 'Войдите в аккаунт, чтобы пользоваться корзиной.';
+        return;
+    }
+
+    // Отправляем GET-запрос на /cart/ с нашим JWT-токеном
+    const response = await fetch('/cart/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    if (!response.ok) {
+        container.innerHTML = 'Не удалось загрузить корзину.';
+        return;
+    }
+
+    // Сервер вернёт объект CartSummary: { items: [...], total_price: число }
+    const cart = await response.json();
+
+    if (cart.items.length === 0) {
+        container.innerHTML = 'Корзина пока пуста.';
+        return;
+    }
+
+    // Рисуем каждую позицию из базы: кнопки "-" (минус 1 шт.), "+" (плюс 1 шт.) и "Убрать" (удалить всю строку)
+    const rowsHtml = cart.items.map(item => `
+        <div style="padding: 6px 0; border-bottom: 1px solid #ddd;">
+            <strong>${item.title}</strong> (<code>${item.sku}</code>) —
+            ${item.price} ₽ × <strong>${item.quantity} шт.</strong> = <strong>${item.subtotal} ₽</strong>
+            <button style="margin-left: 10px; padding: 3px 9px; background: #f0ad4e;"
+                    onclick="decreaseCartItem(${item.id})">−</button>
+            <button style="margin-left: 4px; padding: 3px 9px; background: #28a745;"
+                    onclick="addToCart(${item.product_id})">+</button>
+            <button style="margin-left: 8px; padding: 3px 8px; background: #d9534f;"
+                    onclick="removeFromCart(${item.id})">Убрать</button>
+        </div>
+    `).join('');
+
+    // Добавляем строку с общей суммой, посчитанной на сервере
+    container.innerHTML = rowsHtml + `
+        <div style="margin-top: 10px; font-weight: bold;">
+            Итого к оплате: ${cart.total_price} ₽
+        </div>
+    `;
+}
+
+// 8.1. УМЕНЬШЕНИЕ КОЛИЧЕСТВА ПОЗИЦИИ В КОРЗИНЕ НА 1 ШТУКУ (PATCH /cart/{item_id}/decrease)
+async function decreaseCartItem(itemId) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    // Отправляем PATCH-запрос: сервер сам отнимет 1 шт., а если была последняя — удалит строку
+    const response = await fetch(`/cart/${itemId}/decrease`, {
+        method: 'PATCH',
+        headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    if (response.ok) {
+        // Сразу перечитываем корзину из базы, чтобы обновились количество и итоговая сумма
+        loadCart();
+    }
+}
+
+
+// 9. ДОБАВЛЕНИЕ ЗАПЧАСТИ В КОРЗИНУ В БД (POST /cart/)
+async function addToCart(productId) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const response = await fetch('/cart/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json', // Передаём JSON-тело
+            'Authorization': 'Bearer ' + token  // Пропуск текущего пользователя
+        },
+        // Отправляем ID детали и количество 1 (схема CartItemCreate на бэкенде)
+        body: JSON.stringify({ product_id: productId, quantity: 1 })
+    });
+
+    if (response.ok) {
+        // Сразу перечитываем корзину из PostgreSQL, чтобы обновились список и сумма
+        loadCart();
+    } else {
+        const data = await response.json();
+        alert('Ошибка: ' + (data.detail || 'Не удалось добавить товар'));
+    }
+}
+
+// 10. УДАЛЕНИЕ ПОЗИЦИИ ИЗ КОРЗИНЫ (DELETE /cart/{item_id})
+async function removeFromCart(itemId) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const response = await fetch(`/cart/${itemId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    if (response.ok) {
+        loadCart();
+    }
+}

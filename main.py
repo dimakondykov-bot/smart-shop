@@ -6,6 +6,7 @@ from src.users.router import router as users_router
 from src.products.router import router as products_router
 from fastapi.responses import FileResponse      # <-- 1. Добавили импорт для отправки HTML-файла
 from fastapi.staticfiles import StaticFiles
+from src.cart.router import router as cart_router
 
 
 # Мы создаём главный объект сайта и кладем его в переменную app
@@ -19,6 +20,7 @@ app = FastAPI(
 # Подключаем раздел пользователей к главному приложению
 app.include_router(users_router)
 app.include_router(products_router)
+app.include_router(cart_router)
 
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 # Главная страница сайта.

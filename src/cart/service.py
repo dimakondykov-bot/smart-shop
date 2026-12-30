@@ -121,3 +121,37 @@ class CartService:
         await session.delete(cart_item)
         await session.commit()
         return {"message": "Позиция удалена из корзины"}
+
+    # 4. Уменьшить количество конкретной позиции в корзине на 1 штуку
+    @staticmethod
+    async def decrease_quantity(
+        user_id: int,
+        item_id: int,
+        session: AsyncSession,
+    ) -> dict:
+        # Ищем позицию сразу по id строки И user_id владельца, чтобы нельзя было трогать чужую корзину
+        query = select(CartItem).where(
+            CartItem.id == item_id,
+            CartItem.user_id == user_id,
+        )
+        result = await session.execute(query)
+        cart_item = result.scalar_one_or_none()
+
+        if cart_item is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Позиция в корзине не найдена",
+            )
+
+        # Если в корзине было больше 1 штуки — просто отнимаем единицу
+        if cart_item.quantity > 1:
+            cart_item.quantity -= 1
+            await session.commit()
+            await session.refresh(cart_item)
+            return {"message": "Количество уменьшено", "quantity": cart_item.quantity}
+
+        # Если оставалась ровно 1 штука — удаляем строку из таблицы целиком, чтобы не висел 0 шт.
+        await session.delete(cart_item)
+        await session.commit()
+        return {"message": "Позиция удалена из корзины", "quantity": 0}
+

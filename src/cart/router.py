@@ -50,3 +50,16 @@ async def delete_item(
         item_id=item_id,
         session=session,
     )
+
+# Уменьшить количество позиции в своей корзине на 1 штуку
+@router.patch("/{item_id}/decrease", status_code=status.HTTP_200_OK)
+async def decrease_item(
+    item_id: int,
+    session: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(get_current_user),
+):
+    return await CartService.decrease_quantity(
+        user_id=current_user.id,
+        item_id=item_id,
+        session=session,
+    )
