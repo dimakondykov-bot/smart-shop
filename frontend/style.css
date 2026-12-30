@@ -1,0 +1,58 @@
+/* body (тело) — настройки фона и шрифта всей страницы */
+body {
+    font-family: Arial, sans-serif; /* Шрифт текста */
+    max-width: 960px;               /* Максимальная ширина полотна — 960 пикселей */
+    margin: 20px auto;              /* Отступ сверху/снизу 20px, auto выравнивает по центру экрана */
+    padding: 0 15px;                /* Внутренние поля слева и справа по 15 пикселей */
+    background: #f4f6f9;            /* Светло-серый фон страницы */
+}
+
+/* .box (коробка) — стиль белых карточек-блоков (точка впереди означает имя класса) */
+.box {
+    background: white;                        /* Белый фон блока */
+    padding: 20px;                            /* Внутренний отступ от краёв до текста */
+    border-radius: 8px;                       /* Скругление углов */
+    margin-bottom: 20px;                      /* Отступ снизу до следующего блока */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Лёгкая тень для объёма */
+}
+
+/* Цветовые акценты для разных ролей (левая цветная полоска и оттенок фона) */
+.admin-box { border-left: 5px solid #d9534f; background: #fffafa; }   /* Красный — админ */
+.manager-box { border-left: 5px solid #f0ad4e; background: #fffdf8; } /* Оранжевый — менеджер */
+.client-box { border-left: 5px solid #5cb85c; background: #f8fff8; }  /* Зелёный — покупатель */
+
+/* input и select — внешний вид полей ввода и выпадающих списков */
+input, select {
+    padding: 8px;           /* Внутренний воздух в окошке */
+    margin: 5px 5px 5px 0;  /* Внешние отступы между соседними полями */
+    border: 1px solid #ccc; /* Серая рамка толщиной 1px */
+    border-radius: 4px;     /* Скругление углов */
+}
+
+/* button (кнопка) — стиль всех кнопок */
+button {
+    padding: 8px 15px;      /* Размер кнопки */
+    background: #0066cc;    /* Синий фон */
+    color: white;           /* Белый текст */
+    border: none;           /* Убираем стандартную рамку */
+    border-radius: 4px;     /* Скругление углов */
+    cursor: pointer;        /* pointer (указатель) — ладошка при наведении мыши */
+}
+
+/* button:hover (hover — наведение) — затемняем кнопку при наведении курсора */
+button:hover { background: #0052a3; }
+
+/* .card (карточка) — оформление каждой отдельной карточки запчасти */
+.card {
+    border: 1px solid #ddd; /* Тонкая рамка */
+    padding: 15px;          /* Внутренний отступ */
+    border-radius: 6px;     /* Скругление углов */
+    margin-bottom: 10px;    /* Отступ между карточками */
+    background: #fafafa;    /* Светлый фон карточки */
+}
+
+/* .status (статус) — жирный текст для сообщений об успехе или ошибке */
+.status { font-weight: bold; margin-top: 10px; }
+
+/* .hidden (скрытый) — полностью убирает блок с экрана */
+.hidden { display: none; }

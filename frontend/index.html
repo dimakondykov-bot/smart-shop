@@ -1,114 +1,35 @@
-<!-- Сообщаем браузеру, что это современный документ стандарта HTML5 -->
 <!DOCTYPE html>
-<!-- Открываем главную оболочку страницы. lang="ru" (language — язык) говорит, что текст на русском -->
 <html lang="ru">
-
-<!-- <head> (голова) — служебный раздел с настройками для браузера -->
 <head>
-    <!-- charset="UTF-8" (character set — набор символов) — кодировка для русских букв -->
     <meta charset="UTF-8">
-    <!-- <title> (заголовок) — текст на вкладке браузера -->
     <title>Smart Shop — Автозапчасти и Сервис</title>
-
-    <!-- <style> (стиль) — язык CSS, отвечает за внешний вид, цвета и отступы -->
-    <style>
-        /* body (тело) — настройки фона и шрифта всей страницы */
-        body {
-            font-family: Arial, sans-serif; /* Шрифт текста */
-            max-width: 960px;               /* Максимальная ширина полотна — 960 пикселей */
-            margin: 20px auto;              /* Отступ сверху/снизу 20px, auto выравнивает по центру экрана */
-            padding: 0 15px;                /* Внутренние поля слева и справа по 15 пикселей */
-            background: #f4f6f9;            /* Светло-серый фон страницы */
-        }
-
-        /* .box (коробка) — стиль белых карточек-блоков (точка впереди означает имя класса) */
-        .box {
-            background: white;                        /* Белый фон блока */
-            padding: 20px;                            /* Внутренний отступ от краёв до текста */
-            border-radius: 8px;                       /* Скругление углов */
-            margin-bottom: 20px;                      /* Отступ снизу до следующего блока */
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Лёгкая тень для объёма */
-        }
-
-        /* Цветовые акценты для разных ролей (левая цветная полоска и оттенок фона) */
-        .admin-box { border-left: 5px solid #d9534f; background: #fffafa; }   /* Красный — админ */
-        .manager-box { border-left: 5px solid #f0ad4e; background: #fffdf8; } /* Оранжевый — менеджер */
-        .client-box { border-left: 5px solid #5cb85c; background: #f8fff8; }  /* Зелёный — покупатель */
-
-        /* input (ввод) — внешний вид всех окошек ввода текста */
-        input {
-            padding: 8px;           /* Внутренний воздух в окошке */
-            margin: 5px 5px 5px 0;  /* Внешние отступы между соседними полями */
-            border: 1px solid #ccc; /* Серая рамка толщиной 1px */
-            border-radius: 4px;     /* Скругление углов */
-        }
-
-        /* button (кнопка) — стиль всех кнопок */
-        button {
-            padding: 8px 15px;      /* Размер кнопки */
-            background: #0066cc;    /* Синий фон */
-            color: white;           /* Белый текст */
-            border: none;           /* Убираем стандартную рамку */
-            border-radius: 4px;     /* Скругление углов */
-            cursor: pointer;        /* pointer (указатель) — ладошка при наведении мыши */
-        }
-
-        /* button:hover (hover — наведение) — затемняем кнопку при наведении курсора */
-        button:hover { background: #0052a3; }
-
-        /* .card (карточка) — оформление каждой отдельной карточки запчасти */
-        .card {
-            border: 1px solid #ddd; /* Тонкая рамка */
-            padding: 15px;          /* Внутренний отступ */
-            border-radius: 6px;     /* Скругление углов */
-            margin-bottom: 10px;    /* Отступ между карточками */
-            background: #fafafa;    /* Светлый фон карточки */
-        }
-
-        /* .status (статус) — жирный текст для сообщений об успехе или ошибке */
-        .status { font-weight: bold; margin-top: 10px; }
-
-        /* .hidden (скрытый) — ГЛАВНЫЙ КЛАСС ДЛЯ ПРЯТОК. display: none полностью убирает блок с экрана */
-        .hidden { display: none; }
-    </style>
+    <!-- Подключаем вынесенный файл стилей -->
+    <link rel="stylesheet" href="/static/style.css?v=1">
 </head>
-
-<!-- <body> (тело) — всё, что находится внутри этого тега, пользователь видит на экране -->
 <body>
 
-    <!-- <h1> (Heading 1 — главный заголовок) — вывеска магазина -->
     <h1>🔧 Smart Shop — Магазин автозапчастей</h1>
 
-    <!-- ================= 1. ОБЩИЙ БЛОК ВХОДА (виден всем) ================= -->
+    <!-- 1. Вход в систему (виден всем) -->
     <div class="box">
         <h3>Вход в систему</h3>
-
-        <!-- Оборачиваем поля ввода и кнопку "Войти" в одну коробку id="login-form",
-             чтобы прятать их целиком, когда пользователь уже вошёл в аккаунт -->
         <div id="login-form">
             <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
             <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
             <button onclick="loginUser()">Войти</button>
         </div>
-
-        <!-- Кнопка "Выйти": по умолчанию спрятана классом hidden (гостю не из чего выходить) -->
         <button id="btn-logout" class="hidden" onclick="logoutUser()" style="background: #666;">Выйти</button>
-
-        <!-- Строка статуса: видна всегда (показывает либо Гостя, либо почту и роль) -->
         <div id="auth-status" class="status">Статус: Гость (не авторизован)</div>
     </div>
 
-
-    <!-- ================= 2. ПАНЕЛЬ АДМИНА (class="hidden" — спрятана по умолчанию!) ================= -->
-    <!-- Откроется ТОЛЬКО если /users/me вернёт role === 'admin' -->
+    <!-- 2. Панель Главного Администратора (видит только admin) -->
     <div id="panel-admin" class="box admin-box hidden">
         <h3>👑 Панель Главного Администратора</h3>
         <p>Вам доступны все функции системы: управление правами доступа, удаление товаров и полная статистика.</p>
         <button style="background: #d9534f;" onclick="alert('Модуль управления ролями подключим следующим шагом!')">Управление ролями пользователей</button>
     </div>
 
-    <!-- ================= 3. ЗОНА СОТРУДНИКОВ (спрятана по умолчанию!) ================= -->
-    <!-- Откроется ТОЛЬКО для ролей 'admin' и 'manager' -->
+    <!-- 3. Зона сотрудников (видят admin и manager) -->
     <div id="panel-staff" class="box manager-box hidden">
         <h3>📦 Рабочее место сотрудника (Склад и Клиенты)</h3>
 
@@ -122,52 +43,58 @@
         <input type="text" id="p-car-model" placeholder="Модель">
         <input type="text" id="p-car-body" placeholder="Кузов">
         <input type="text" id="p-category" placeholder="Категория">
-        <br> <!-- <br> (break — перенос строки) -->
+        <br>
         <button onclick="createProduct()">Добавить на склад</button>
         <div id="create-status" class="status"></div>
 
-        <!-- <hr> (horizontal rule — горизонтальная линия-разделитель) -->
         <hr style="margin: 20px 0;">
         <h4>Список зарегистрированных пользователей (просмотр)</h4>
-        <!-- Сюда app.js загрузит список пользователей из GET /users/ -->
         <div id="users-list">Загрузка списка клиентов...</div>
+
+        <hr style="margin: 20px 0;">
+        <h4>Все заявки автосервиса (управление статусами)</h4>
+        <div id="all-repairs-list">Загрузка заявок...</div>
     </div>
 
-        <!-- ================= 4. ПАНЕЛЬ ПОКУПАТЕЛЯ (спрятана от гостей) ================= -->
-    <!-- Откроется для любого вошедшего пользователя ('client', 'manager', 'admin') -->
+    <!-- 4. Кабинет покупателя (видят client, manager и admin) -->
     <div id="panel-client" class="box client-box hidden">
         <h3>🛒 Личный кабинет покупателя</h3>
         <p>Вы авторизованы: теперь вам доступна покупка запчастей в каталоге ниже и запись в автосервис.</p>
 
-        <!-- Горизонтальная линия-разделитель -->
         <hr style="margin: 15px 0;">
         <h4>Ваша корзина</h4>
-        <!-- Сюда app.js будет подставлять реальные товары из GET /cart/ и итоговую сумму -->
         <div id="cart-items">Корзина пока пуста.</div>
+
+        <hr style="margin: 15px 0;">
+        <h4>Записаться в автосервис</h4>
+        <input type="text" id="r-car-info" placeholder="Авто (Hyundai Elantra XD 2005)">
+        <input type="text" id="r-description" placeholder="Описание проблемы">
+        <input type="datetime-local" id="r-scheduled-at">
+        <button onclick="createRepair()">Записаться</button>
+        <div id="repair-status" class="status"></div>
+
+        <h4 style="margin-top: 15px;">Мои заявки на ремонт</h4>
+        <div id="my-repairs-list">Заявок пока нет.</div>
     </div>
 
-
-    <!-- ================= 5. ОБЩАЯ ВИТРИНА КАТАЛОГА (видна ВСЕМ) ================= -->
+    <!-- 5. Общая витрина каталога (видна всем) -->
     <div class="box">
         <h3>Каталог автозапчастей в наличии</h3>
-          <!-- Панель фильтров: 4 поля, их id совпадают с тем, что ищет функция loadProducts() в app.js -->
         <div style="margin-bottom: 15px;">
-            <!-- type="text" — обычное текстовое поле; placeholder — серая подсказка внутри пустого поля -->
             <input type="text" id="filter-car-brand" placeholder="Марка (Hyundai)">
             <input type="text" id="filter-car-model" placeholder="Модель (Elantra)">
             <input type="text" id="filter-car-body" placeholder="Кузов (XD)">
             <input type="text" id="filter-category" placeholder="Категория (Двигатель)">
-            <!-- onclick="loadProducts()" — при клике запускаем загрузку товаров с учётом введённых фильтров -->
             <button onclick="loadProducts()">Найти</button>
-            <!-- onclick="resetFilters()" — очищаем все 4 поля и снова грузим весь каталог -->
             <button onclick="resetFilters()" style="background: #666;">Сбросить</button>
         </div>
-
-        <!-- Сюда app.js подставляет карточки найденных запчастей -->
         <div id="products-list">Загрузка товаров...</div>
     </div>
 
-    <!-- Подключаем наш отдельный файл со скриптами через маршрут /static (который мы настроили в main.py) -->
-        <script src="/static/app.js?v=3"></script>
+    <!-- Подключаем модули по порядку; auth.js идёт последним, потому что сразу запускает updateUIByRole() -->
+    <script src="/static/js/products.js?v=1"></script>
+    <script src="/static/js/cart.js?v=1"></script>
+    <script src="/static/js/repairs.js?v=1"></script>
+    <script src="/static/js/auth.js?v=1"></script>
 </body>
 </html>

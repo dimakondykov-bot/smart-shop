@@ -1,0 +1,117 @@
+// Переменная let хранит роль текущего пользователя (null — если это Гость); видна всем остальным js-файлам
+let currentUserRole = null;
+
+// Главная функция: проверяет токен и показывает только те панели, которые разрешены роли
+async function updateUIByRole() {
+    const token = localStorage.getItem('token');
+    const statusDiv = document.getElementById('auth-status');
+
+    // Сначала прячем все закрытые панели (вешаем CSS-класс hidden)
+    document.getElementById('panel-admin').classList.add('hidden');
+    document.getElementById('panel-staff').classList.add('hidden');
+    document.getElementById('panel-client').classList.add('hidden');
+    currentUserRole = null;
+
+    // Если токена нет — режим Гостя: показываем форму входа и прячем кнопку "Выйти"
+    if (!token) {
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.add('hidden');
+        statusDiv.innerText = 'Статус: Гость (войдите в аккаунт, чтобы покупать запчасти)';
+        statusDiv.style.color = 'black';
+        loadProducts();
+        return;
+    }
+
+    // Спрашиваем у сервера "Кто я?" через GET /users/me
+    const response = await fetch('/users/me', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    // Если токен просрочен или битый — удаляем его и переходим в режим Гостя
+    if (!response.ok) {
+        localStorage.removeItem('token');
+        updateUIByRole();
+        return;
+    }
+
+    const user = await response.json();
+    currentUserRole = user.role;
+
+    // Пользователь вошёл: прячем форму входа и показываем только кнопку "Выйти"
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('btn-logout').classList.remove('hidden');
+
+    statusDiv.innerText = `Статус: Вы вошли как ${user.email} (Роль: ${user.role.toUpperCase()})`;
+    statusDiv.style.color = 'green';
+
+    // Кабинет покупателя открываем всем вошедшим и сразу грузим корзину и свои заявки в сервис
+    document.getElementById('panel-client').classList.remove('hidden');
+    loadCart();
+    loadMyRepairs();
+
+    // Сотрудникам (manager и admin) открываем склад, список клиентов и все заявки автосервиса
+    if (user.role === 'manager' || user.role === 'admin') {
+        document.getElementById('panel-staff').classList.remove('hidden');
+        loadUsers();
+        loadAllRepairs();
+    }
+
+    // Главному администратору дополнительно открываем красную панель
+    if (user.role === 'admin') {
+        document.getElementById('panel-admin').classList.remove('hidden');
+    }
+
+    loadProducts();
+}
+
+// Загрузка списка пользователей (GET /users/, доступно manager и admin)
+async function loadUsers() {
+    const token = localStorage.getItem('token');
+    const response = await fetch('/users/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    if (response.ok) {
+        const users = await response.json();
+        document.getElementById('users-list').innerHTML = users.map(u => `
+            <div style="padding: 5px 0; border-bottom: 1px solid #eee;">
+                ID: <strong>${u.id}</strong> | Email: ${u.email} | Роль: <strong>${u.role}</strong>
+            </div>
+        `).join('');
+    }
+}
+
+// Вход в аккаунт (POST /users/login)
+async function loginUser() {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+
+    // OAuth2PasswordRequestForm на бэкенде ждёт поля username и password
+    const formData = new URLSearchParams();
+    formData.append('username', email);
+    formData.append('password', password);
+
+    const response = await fetch('/users/login', {
+        method: 'POST',
+        body: formData
+    });
+
+    const data = await response.json();
+    if (response.ok) {
+        localStorage.setItem('token', data.access_token);
+        updateUIByRole();
+    } else {
+        const statusDiv = document.getElementById('auth-status');
+        statusDiv.innerText = 'Ошибка входа: ' + data.detail;
+        statusDiv.style.color = 'red';
+    }
+}
+
+// Выход из аккаунта
+function logoutUser() {
+    localStorage.removeItem('token');
+    updateUIByRole();
+}
+
+// Точка запуска: стоит в auth.js, который подключается ПОСЛЕДНИМ, когда все остальные файлы уже загружены
+updateUIByRole();

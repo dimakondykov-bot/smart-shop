@@ -7,7 +7,7 @@ from src.products.router import router as products_router
 from fastapi.responses import FileResponse      # <-- 1. Добавили импорт для отправки HTML-файла
 from fastapi.staticfiles import StaticFiles
 from src.cart.router import router as cart_router
-
+from src.repairs.router import router as repairs_router
 
 # Мы создаём главный объект сайта и кладем его в переменную app
 # (именно к ней ты обратился в терминале командой uvicorn main:app).
@@ -21,6 +21,7 @@ app = FastAPI(
 app.include_router(users_router)
 app.include_router(products_router)
 app.include_router(cart_router)
+app.include_router(repairs_router)
 
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 # Главная страница сайта.
