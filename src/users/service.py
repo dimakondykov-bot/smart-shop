@@ -9,7 +9,7 @@ from src.users.security import hash_password, verify_password,create_access_toke
 
 class UserService:
     @staticmethod
-    async def register_user(user_data: UserCreate,session: AsyncSession) -> User:
+    async def register_user(user_data: UserCreate, session: AsyncSession, hashed_password=None) -> User:
         # Проверяем, нет ли в базе пользователя с таким же email
         query = select(User).where(User.email == user_data.email)
         result = await session.execute(query)
@@ -23,8 +23,8 @@ class UserService:
         # Создаём объект нового пользователя, сразу шифруя его пароль
         new_user = User(
             email=user_data.email,
-            hashed_password=hash_password(user_data.password),
-            role=user_data.role
+            hashed_password=hashed_password,
+            role="client",  # Роль задаёт ТОЛЬКО сервер; повысить до manager/admin может лишь действующий admin
         )
 
         # Кладём в сессию, сохраняем в PostgreSQL и обновляем объект (чтобы получить присвоенный базой id)
