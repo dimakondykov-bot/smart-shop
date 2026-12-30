@@ -13,13 +13,16 @@
     <!-- 1. Вход в систему (виден всем) -->
     <div class="box">
         <h3>Вход в систему</h3>
-        <div id="login-form">
+       <div id="login-form">
             <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
             <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
             <button onclick="loginUser()">Войти</button>
+            <!-- Вторая кнопка берёт почту и пароль из тех же полей и шлёт JSON на /users/register -->
+            <button onclick="registerUser()" style="background: #28a745;">Зарегистрироваться</button>
         </div>
         <button id="btn-logout" class="hidden" onclick="logoutUser()" style="background: #666;">Выйти</button>
         <div id="auth-status" class="status">Статус: Гость (не авторизован)</div>
+
     </div>
 
     <!-- 2. Панель Главного Администратора (видит только admin) -->
@@ -95,6 +98,6 @@
     <script src="/static/js/products.js?v=1"></script>
     <script src="/static/js/cart.js?v=1"></script>
     <script src="/static/js/repairs.js?v=1"></script>
-    <script src="/static/js/auth.js?v=1"></script>
+    <script src="/static/js/auth.js?v=2"></script>
 </body>
 </html>

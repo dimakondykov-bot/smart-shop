@@ -107,6 +107,36 @@ async function loginUser() {
     }
 }
 
+// Регистрация нового пользователя (POST /users/register) — сервер всегда выдаёт роль client
+async function registerUser() {
+    // .trim() убирает случайные пробелы по краям почты
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const statusDiv = document.getElementById('auth-status');
+
+    // В отличие от /users/login (где нужна форма URLSearchParams),
+    // роут /users/register ждёт обычный JSON с полями email и password (схема UserCreate)
+    const response = await fetch('/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password })
+    });
+
+    const data = await response.json();
+    if (response.ok) {
+        // Сразу показываем роль из ответа сервера — убеждаемся, что выдалась именно client
+        statusDiv.innerText = `Аккаунт создан: ${data.email} (Роль: ${data.role.toUpperCase()}). Теперь нажмите «Войти».`;
+        statusDiv.style.color = 'green';
+    } else {
+        const errorText = Array.isArray(data.detail)
+            ? data.detail[0].msg
+            : (data.detail || 'Проверьте почту и пароль');
+        statusDiv.innerText = 'Ошибка регистрации: ' + errorText;
+        statusDiv.style.color = 'red';
+    }
+}
+
+
 // Выход из аккаунта
 function logoutUser() {
     localStorage.removeItem('token');
