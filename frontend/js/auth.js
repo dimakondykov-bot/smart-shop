@@ -12,9 +12,11 @@ async function updateUIByRole() {
     document.getElementById('panel-client').classList.add('hidden');
     currentUserRole = null;
 
-    // Если токена нет — режим Гостя: показываем форму входа и прячем кнопку "Выйти"
+    // Если токена нет — режим Гостя: показываем форму входа, прячем анкету регистрации и кнопку "Выйти"
     if (!token) {
         document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('register-form').classList.add('hidden');
+        document.getElementById('auth-title').innerText = 'Вход в систему';
         document.getElementById('btn-logout').classList.add('hidden');
         statusDiv.innerText = 'Статус: Гость (войдите в аккаунт, чтобы покупать запчасти)';
         statusDiv.style.color = 'black';
@@ -37,8 +39,10 @@ async function updateUIByRole() {
     const user = await response.json();
     currentUserRole = user.role;
 
-    // Пользователь вошёл: прячем форму входа и показываем только кнопку "Выйти"
+    // Пользователь вошёл: прячем форму входа и анкету регистрации, показываем только кнопку "Выйти"
     document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('auth-title').innerText = 'Вход в систему';
     document.getElementById('btn-logout').classList.remove('hidden');
 
     statusDiv.innerText = `Статус: Вы вошли как ${user.email} (Роль: ${user.role.toUpperCase()})`;
@@ -107,15 +111,47 @@ async function loginUser() {
     }
 }
 
-// Регистрация нового пользователя (POST /users/register) — сервер всегда выдаёт роль client
-async function registerUser() {
-    // .trim() убирает случайные пробелы по краям почты
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
+// Показываем анкету регистрации и прячем форму входа (запрос на сервер здесь НЕ идёт)
+function openRegisterForm() {
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('register-form').classList.remove('hidden');
+    document.getElementById('auth-title').innerText = 'Регистрация нового пользователя';
+    const statusDiv = document.getElementById('auth-status');
+    statusDiv.innerText = 'Заполните анкету и нажмите «Зарегистрироваться»';
+    statusDiv.style.color = 'black';
+}
+
+// Возвращаем экран обратно к форме входа
+function openLoginForm() {
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('login-form').classList.remove('hidden');
+    document.getElementById('auth-title').innerText = 'Вход в систему';
+}
+
+// Отправка заполненной анкеты на POST /users/register (сервер всегда выдаёт роль client)
+async function submitRegister() {
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const passwordConfirm = document.getElementById('reg-password-confirm').value;
     const statusDiv = document.getElementById('auth-status');
 
-    // В отличие от /users/login (где нужна форма URLSearchParams),
-    // роут /users/register ждёт обычный JSON с полями email и password (схема UserCreate)
+    // Проверяем поля на стороне браузера до отправки запроса
+    if (!email || !email.includes('@')) {
+        statusDiv.innerText = 'Введите корректный Email со знаком @';
+        statusDiv.style.color = 'red';
+        return;
+    }
+    if (password.length < 6) {
+        statusDiv.innerText = 'Пароль должен быть не короче 6 символов';
+        statusDiv.style.color = 'red';
+        return;
+    }
+    if (password !== passwordConfirm) {
+        statusDiv.innerText = 'Пароли не совпадают';
+        statusDiv.style.color = 'red';
+        return;
+    }
+
     const response = await fetch('/users/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -124,8 +160,11 @@ async function registerUser() {
 
     const data = await response.json();
     if (response.ok) {
-        // Сразу показываем роль из ответа сервера — убеждаемся, что выдалась именно client
-        statusDiv.innerText = `Аккаунт создан: ${data.email} (Роль: ${data.role.toUpperCase()}). Теперь нажмите «Войти».`;
+        // Подставляем созданную почту и пароль в форму входа и возвращаем пользователя на неё
+        document.getElementById('login-email').value = email;
+        document.getElementById('login-password').value = password;
+        openLoginForm();
+        statusDiv.innerText = `Аккаунт создан: ${data.email} (Роль: ${data.role.toUpperCase()}). Нажмите «Войти».`;
         statusDiv.style.color = 'green';
     } else {
         const errorText = Array.isArray(data.detail)
@@ -135,7 +174,6 @@ async function registerUser() {
         statusDiv.style.color = 'red';
     }
 }
-
 
 // Выход из аккаунта
 function logoutUser() {

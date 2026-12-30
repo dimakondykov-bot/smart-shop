@@ -10,20 +10,41 @@
 
     <h1>🔧 Smart Shop — Магазин автозапчастей</h1>
 
-    <!-- 1. Вход в систему (виден всем) -->
+    <!-- 1. Вход и регистрация (видны только Гостю) -->
     <div class="box">
-        <h3>Вход в систему</h3>
-       <div id="login-form">
+        <h3 id="auth-title">Вход в систему</h3>
+
+        <!-- Форма входа: видна Гостю по умолчанию -->
+        <div id="login-form">
             <input type="email" id="login-email" placeholder="Email" value="admin@shop.ru">
             <input type="password" id="login-password" placeholder="Пароль" value="adminpassword">
             <button onclick="loginUser()">Войти</button>
-            <!-- Вторая кнопка берёт почту и пароль из тех же полей и шлёт JSON на /users/register -->
-            <button onclick="registerUser()" style="background: #28a745;">Зарегистрироваться</button>
+            <!-- Эта кнопка НЕ отправляет запрос: она просто переключает экран на анкету регистрации -->
+            <button type="button" onclick="openRegisterForm()" style="background: #28a745;">Регистрация</button>
         </div>
+
+        <!-- Отдельная анкета регистрации: спрятана классом hidden, пока не нажали «Регистрация» -->
+        <div id="register-form" class="hidden">
+            <div>
+                <input type="email" id="reg-email" placeholder="Ваш Email (например, test@shop.ru)">
+            </div>
+            <div>
+                <input type="password" id="reg-password" placeholder="Придумайте пароль (от 6 символов)">
+            </div>
+            <div>
+                <input type="password" id="reg-password-confirm" placeholder="Повторите пароль">
+            </div>
+            <!-- В самом низу анкеты — кнопка отправки на сервер и возврат ко входу -->
+            <div style="margin-top: 8px;">
+                <button type="button" onclick="submitRegister()" style="background: #28a745;">Зарегистрироваться</button>
+                <button type="button" onclick="openLoginForm()" style="background: #666;">Назад ко входу</button>
+            </div>
+        </div>
+
         <button id="btn-logout" class="hidden" onclick="logoutUser()" style="background: #666;">Выйти</button>
         <div id="auth-status" class="status">Статус: Гость (не авторизован)</div>
-
     </div>
+
 
     <!-- 2. Панель Главного Администратора (видит только admin) -->
     <div id="panel-admin" class="box admin-box hidden">
@@ -98,6 +119,6 @@
     <script src="/static/js/products.js?v=1"></script>
     <script src="/static/js/cart.js?v=1"></script>
     <script src="/static/js/repairs.js?v=1"></script>
-    <script src="/static/js/auth.js?v=2"></script>
+    <script src="/static/js/auth.js?v=4"></script>
 </body>
 </html>
